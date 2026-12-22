@@ -96,6 +96,13 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Fixed
 
+- **`Money.from_minor()` and `Money.to_minor()` no longer lose digits past 28 significant digits.**
+  Both ran under the default decimal context, so a minor-unit amount longer than that was rounded
+  silently: `from_minor()` dropped low digits, `to_minor()` returned a different integer, and a
+  sub-minor-unit amount could round into an integer instead of raising. Both now widen the local
+  precision to the operands' digit count, as `quantize()` already does. This affects ETH for very
+  large amounts, and any registered currency with a large exponent (e.g. Nano at 30) for ordinary
+  ones (#43).
 - `make skill-sync` now renders `.claude/skills/recon-operator/SKILL.md` instead of copying it
   (#117): the override policy and hard rules are filled in from the seed spec with the
   runtime's loader, `$<digit>` is escaped so Claude Code does not read `$0.18` as an argument,
